@@ -1,0 +1,24 @@
+name: Deploy gin-vue-admin
+
+on:
+  repository_dispatch:
+    types: [deploy-gva]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-gva
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via 2H4G builder
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: 123.206.106.90
+          username: root
+          key: ${{ secrets.CICD_HOST_2H4G_SSH }}
+          command_timeout: 20m
+          script: |
+            /opt/cicd/hooks/gva.sh
