@@ -10,10 +10,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build-web:
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy via 2H4G builder
+      - name: Checkout gin-vue-admin
+        uses: actions/checkout@v4
+        with:
+          repository: LiRXin62/gin-vue-admin
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install and build web
+        working-directory: web
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.34.8 --activate
+          pnpm install --no-frozen-lockfile
+          pnpm run build
+
+      - name: Upload dist to 2H2G
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 8.136.194.199
+          username: root
+          key: ${{ secrets.CICD_HOST_2H2G_SSH }}
+          source: web/dist/*
+          target: /opt/cicd/apps/gin-vue-admin/dist
+          strip_components: 2
+          overwrite: true
+
+  deploy-server:
+    needs: build-web
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build backend and deploy via 2H4G
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: 123.206.106.90
