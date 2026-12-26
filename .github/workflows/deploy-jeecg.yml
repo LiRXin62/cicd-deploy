@@ -1,0 +1,62 @@
+name: Deploy JeecgBoot
+
+on:
+  repository_dispatch:
+    types: [deploy-jeecg]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-4g-build
+  cancel-in-progress: false
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout jeecgboot-vue3
+        uses: actions/checkout@v4
+        with:
+          repository: LiRXin62/jeecgboot-vue3
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configure production API URL
+        run: |
+          sed -i "s|^VITE_GLOB_API_URL=.*|VITE_GLOB_API_URL=/jeecg-boot|" .env.production
+          sed -i "s|^VITE_GLOB_DOMAIN_URL=.*|VITE_GLOB_DOMAIN_URL=http://8.136.194.199:3100/jeecg-boot|" .env.production
+
+      - name: Install and build web
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.10.0 --activate
+          pnpm install --no-frozen-lockfile
+          pnpm run build
+
+      - name: Upload web dist to 2H2G
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 8.136.194.199
+          username: root
+          key: ${{ secrets.CICD_HOST_2H2G_SSH }}
+          source: dist/*
+          target: /opt/cicd/apps/jeecgboot-vue3/dist
+          strip_components: 1
+          overwrite: true
+
+  deploy-server:
+    needs: build-web
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build backend on 2H4G
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: 123.206.106.90
+          username: root
+          key: ${{ secrets.CICD_HOST_2H4G_SSH }}
+          command_timeout: 25m
+          script: |
+            /opt/cicd/bin/build-java.sh jeecg-boot JeecgBoot/jeecg-boot jeecg-module-system/jeecg-system-start /opt/cicd/server/jeecg-boot.properties

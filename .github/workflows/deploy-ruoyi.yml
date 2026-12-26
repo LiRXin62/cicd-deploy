@@ -1,0 +1,94 @@
+name: Deploy ruoyi-vue-pro
+
+on:
+  repository_dispatch:
+    types: [deploy-ruoyi]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-4g-build
+  cancel-in-progress: false
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout yudao-ui-admin-vue3
+        uses: actions/checkout@v4
+        with:
+          repository: LiRXin62/yudao-ui-admin-vue3
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install and build web
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.10.0 --activate
+          pnpm install --no-frozen-lockfile
+          pnpm run build:prod
+
+      - name: Upload web dist to 2H2G
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 8.136.194.199
+          username: root
+          key: ${{ secrets.CICD_HOST_2H2G_SSH }}
+          source: dist-prod/*
+          target: /opt/cicd/apps/yudao-ui-admin-vue3/dist-prod
+          strip_components: 1
+          overwrite: true
+
+  build-h5:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout yudao-ui-admin-uniapp
+        uses: actions/checkout@v4
+        with:
+          repository: LiRXin62/yudao-ui-admin-uniapp
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configure H5 server address
+        run: |
+          sed -i "s|VITE_SERVER_BASEURL = .*|VITE_SERVER_BASEURL = '/admin-api'|" env/.env.production
+          sed -i "s|VITE_ADMIN_WEB_BASEURL = .*|VITE_ADMIN_WEB_BASEURL = 'http://8.136.194.199:8084'|" env/.env.production
+
+      - name: Install and build H5
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.10.0 --activate
+          pnpm install --no-frozen-lockfile
+          pnpm run build:h5
+
+      - name: Upload H5 dist to 2H2G
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 8.136.194.199
+          username: root
+          key: ${{ secrets.CICD_HOST_2H2G_SSH }}
+          source: dist/build/h5/*
+          target: /opt/cicd/apps/yudao-ui-admin-uniapp/dist
+          strip_components: 3
+          overwrite: true
+
+  deploy-server:
+    needs: [build-web, build-h5]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build backend on 2H4G
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: 123.206.106.90
+          username: root
+          key: ${{ secrets.CICD_HOST_2H4G_SSH }}
+          command_timeout: 25m
+          script: |
+            /opt/cicd/bin/build-java.sh ruoyi-vue-pro ruoyi-vue-pro yudao-server /opt/cicd/server/ruoyi-vue-pro.properties
