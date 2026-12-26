@@ -26,9 +26,10 @@ jobs:
 
       - name: Configure production API URL
         run: |
-          sed -i "s|^VITE_PUBLIC_PATH=.*|VITE_PUBLIC_PATH=/jeecg/|" .env.production
-          sed -i "s|^VITE_GLOB_API_URL=.*|VITE_GLOB_API_URL=/jeecg-boot|" .env.production
-          sed -i "s|^VITE_GLOB_DOMAIN_URL=.*|VITE_GLOB_DOMAIN_URL=http://8.136.194.199:8080/jeecg-boot|" .env.production
+          sed -i -E "s|^VITE_USE_MOCK[[:space:]]*=.*|VITE_USE_MOCK = false|" .env.production
+          sed -i -E "s|^VITE_PUBLIC_PATH[[:space:]]*=.*|VITE_PUBLIC_PATH = /jeecg/|" .env.production
+          sed -i -E "s|^VITE_GLOB_API_URL[[:space:]]*=.*|VITE_GLOB_API_URL = /jeecg-boot|" .env.production
+          sed -i -E "s|^VITE_GLOB_DOMAIN_URL[[:space:]]*=.*|VITE_GLOB_DOMAIN_URL = http://8.136.194.199:8080/jeecg-boot|" .env.production
 
       - name: Install and build web
         run: |
