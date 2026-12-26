@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-4g-build
+  group: deploy-jeecg-server
   cancel-in-progress: false
 
 jobs:
@@ -21,4 +21,4 @@ jobs:
           key: ${{ secrets.CICD_HOST_2H4G_SSH }}
           command_timeout: 25m
           script: |
-            /opt/cicd/bin/build-java.sh jeecg-boot JeecgBoot jeecg-module-system/jeecg-system-start /opt/cicd/server/jeecg-boot.properties
+            /opt/cicd/bin/build-java.sh jeecg-boot JeecgBoot/jeecg-boot jeecg-module-system/jeecg-system-start /opt/cicd/server/jeecg-boot.properties

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-4g-build
+  group: deploy-jeecg-web
   cancel-in-progress: false
 
 jobs:
