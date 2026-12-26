@@ -51,6 +51,20 @@ jobs:
     needs: build-web
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout deployment helper
+        uses: actions/checkout@v4
+
+      - name: Upload Java build helper to 2H4G
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 123.206.106.90
+          username: root
+          key: ${{ secrets.CICD_HOST_2H4G_SSH }}
+          source: server/build-java.sh
+          target: /opt/cicd/bin
+          strip_components: 1
+          overwrite: true
+
       - name: Build backend on 2H4G
         uses: appleboy/ssh-action@v1.2.0
         with:
@@ -59,4 +73,5 @@ jobs:
           key: ${{ secrets.CICD_HOST_2H4G_SSH }}
           command_timeout: 25m
           script: |
+            chmod +x /opt/cicd/bin/build-java.sh
             /opt/cicd/bin/build-java.sh mall-admin mall mall-admin /opt/cicd/server/mall-admin.properties
