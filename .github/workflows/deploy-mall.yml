@@ -33,6 +33,7 @@ jobs:
           corepack enable
           corepack prepare pnpm@10.10.0 --activate
           pnpm install --no-frozen-lockfile
+          pnpm add @element-plus/icons-vue
           pnpm run build-only
 
       - name: Upload web dist to 2H2G
