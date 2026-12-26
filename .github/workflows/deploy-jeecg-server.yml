@@ -1,0 +1,24 @@
+name: Deploy JeecgBoot Server
+
+on:
+  repository_dispatch:
+    types: [deploy-jeecg-server]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-4g-build
+  cancel-in-progress: false
+
+jobs:
+  deploy-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build backend on 2H4G
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: 123.206.106.90
+          username: root
+          key: ${{ secrets.CICD_HOST_2H4G_SSH }}
+          command_timeout: 25m
+          script: |
+            /opt/cicd/bin/build-java.sh jeecg-boot JeecgBoot jeecg-module-system/jeecg-system-start /opt/cicd/server/jeecg-boot.properties

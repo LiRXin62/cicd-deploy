@@ -24,6 +24,11 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Configure production public path
+        run: |
+          sed -i "s|^VITE_BASE_URL=.*|VITE_BASE_URL=''|" .env.prod
+          sed -i "s|^VITE_BASE_PATH=.*|VITE_BASE_PATH=/ruoyi/|" .env.prod
+
       - name: Install and build web
         run: |
           corepack enable
@@ -38,7 +43,7 @@ jobs:
           username: root
           key: ${{ secrets.CICD_HOST_2H2G_SSH }}
           source: dist-prod/*
-          target: /opt/cicd/apps/yudao-ui-admin-vue3/dist-prod
+          target: /opt/cicd/www/ruoyi
           strip_components: 1
           overwrite: true
 
@@ -59,7 +64,9 @@ jobs:
       - name: Configure H5 server address
         run: |
           sed -i "s|VITE_SERVER_BASEURL = .*|VITE_SERVER_BASEURL = '/admin-api'|" env/.env.production
-          sed -i "s|VITE_ADMIN_WEB_BASEURL = .*|VITE_ADMIN_WEB_BASEURL = 'http://8.136.194.199:8084'|" env/.env.production
+          sed -i "s|VITE_ADMIN_WEB_BASEURL = .*|VITE_ADMIN_WEB_BASEURL = 'http://8.136.194.199:8080/ruoyi/'|" env/.env.production
+          printf "\nVITE_APP_PUBLIC_BASE=/h5/\n" >> env/.env.production
+          sed -i 's|"base": "/"|"base": "/h5/"|' src/manifest.json
 
       - name: Install and build H5
         run: |
@@ -75,7 +82,7 @@ jobs:
           username: root
           key: ${{ secrets.CICD_HOST_2H2G_SSH }}
           source: dist/build/h5/*
-          target: /opt/cicd/apps/yudao-ui-admin-uniapp/dist
+          target: /opt/cicd/www/h5
           strip_components: 3
           overwrite: true
 
