@@ -1,8 +1,8 @@
-name: Deploy JeecgBoot
+name: Deploy JeecgBoot Vue3 Web
 
 on:
   repository_dispatch:
-    types: [deploy-jeecg]
+    types: [deploy-jeecg-web]
   workflow_dispatch:
 
 concurrency:
@@ -16,8 +16,8 @@ jobs:
       - name: Checkout jeecgboot-vue3
         uses: actions/checkout@v4
         with:
-          repository: LiRXin62/jeecgboot-vue3
-          ref: main
+          repository: jeecgboot/jeecgboot-vue3
+          ref: master
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -46,17 +46,3 @@ jobs:
           target: /opt/cicd/apps/jeecgboot-vue3/dist
           strip_components: 1
           overwrite: true
-
-  deploy-server:
-    needs: build-web
-    runs-on: ubuntu-latest
-    steps:
-      - name: Build backend on 2H4G
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: 123.206.106.90
-          username: root
-          key: ${{ secrets.CICD_HOST_2H4G_SSH }}
-          command_timeout: 25m
-          script: |
-            /opt/cicd/bin/build-java.sh jeecg-boot JeecgBoot/jeecg-boot jeecg-module-system/jeecg-system-start /opt/cicd/server/jeecg-boot.properties
